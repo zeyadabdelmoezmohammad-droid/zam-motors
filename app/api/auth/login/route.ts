@@ -13,8 +13,8 @@ export async function POST(request: NextRequest) {
 
   const username = typeof body.username === 'string' ? body.username.trim() : '';
   const password = typeof body.password === 'string' ? body.password : '';
-  const expectedUsername = getSetting('admin_username');
-  const passwordHash = getSetting('admin_password_hash');
+  const expectedUsername = await getSetting('admin_username');
+  const passwordHash = await getSetting('admin_password_hash');
 
   const valid =
     username.length > 0 &&
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   const proto =
     request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol.replace(':', '');
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(SESSION_COOKIE, createSessionToken(username), {
+  response.cookies.set(SESSION_COOKIE, await createSessionToken(username), {
     httpOnly: true,
     sameSite: 'lax',
     secure: proto === 'https',

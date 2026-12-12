@@ -21,7 +21,7 @@ export async function PUT(request: NextRequest) {
   const username = typeof body.username === 'string' ? body.username.trim() : '';
   const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
 
-  if (!verifyPassword(currentPassword, getSetting('admin_password_hash'))) {
+  if (!verifyPassword(currentPassword, await getSetting('admin_password_hash'))) {
     await new Promise((resolve) => setTimeout(resolve, 350));
     return NextResponse.json({ error: 'كلمة المرور الحالية غير صحيحة' }, { status: 400 });
   }
@@ -41,21 +41,21 @@ export async function PUT(request: NextRequest) {
     );
   }
 
-  const currentUsername = getSetting('admin_username');
+  const currentUsername = await getSetting('admin_username');
   if (!changingPassword && username === currentUsername) {
     return NextResponse.json({ error: 'لم يتم تغيير أي بيانات' }, { status: 400 });
   }
 
-  setSetting('admin_username', username);
+  await setSetting('admin_username', username);
   if (changingPassword) {
-    setSetting('admin_password_hash', hashPassword(newPassword));
+    await setSetting('admin_password_hash', hashPassword(newPassword));
   }
-  setSetting('auth_secret', crypto.randomBytes(32).toString('hex'));
+  await setSetting('auth_secret', crypto.randomBytes(32).toString('hex'));
 
   const proto =
     request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol.replace(':', '');
   const response = NextResponse.json({ ok: true, username });
-  response.cookies.set(SESSION_COOKIE, createSessionToken(username), {
+  response.cookies.set(SESSION_COOKIE, await createSessionToken(username), {
     httpOnly: true,
     sameSite: 'lax',
     secure: proto === 'https',

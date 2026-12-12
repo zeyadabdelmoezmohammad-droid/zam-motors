@@ -6,11 +6,11 @@ import { getSetting, listCars } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
-export default function HomePage() {
-  const cars = listCars(false);
-  const whatsapp = getSetting('whatsapp');
-  const address = getSetting('showroom_address', 'الغردقة، البحر الأحمر، مصر');
-  const hours = getSetting('showroom_hours', 'يومياً من 10 صباحاً حتى 10 مساءً');
+export default async function HomePage() {
+  const cars = await listCars(false);
+  const whatsapp = await getSetting('whatsapp');
+  const address = await getSetting('showroom_address', 'الغردقة، البحر الأحمر، مصر');
+  const hours = await getSetting('showroom_hours', 'يومياً من 10 صباحاً حتى 10 مساءً');
   const availableCount = cars.filter((car) => car.status === 'available').length;
 
   return (

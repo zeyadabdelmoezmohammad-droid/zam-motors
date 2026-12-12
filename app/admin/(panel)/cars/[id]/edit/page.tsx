@@ -9,7 +9,7 @@ export const metadata = { title: 'تعديل سيارة — لوحة التحك�
 export default async function EditCarPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const carId = Number(id);
-  const car = Number.isInteger(carId) && carId > 0 ? getCar(carId) : null;
+  const car = Number.isInteger(carId) && carId > 0 ? await getCar(carId) : null;
 
   if (!car) notFound();
 

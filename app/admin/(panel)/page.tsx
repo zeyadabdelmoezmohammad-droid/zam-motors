@@ -13,8 +13,8 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = { title: 'السيارات — لوحة التحكم' };
 
-export default function AdminCarsPage() {
-  const cars = listCars(true);
+export default async function AdminCarsPage() {
+  const cars = await listCars(true);
   const available = cars.filter((car) => !car.hidden && car.status === 'available').length;
   const sold = cars.filter((car) => car.status === 'sold').length;
   const hidden = cars.filter((car) => car.hidden).length;

@@ -23,12 +23,12 @@ export const metadata: Metadata = {
     'معرض Z@M MOTORS للسيارات المستعملة في الغردقة — تشكيلة مختارة، فحص شامل، وعنوان وساعات عمل واضحة.',
 };
 
-export default function AboutPage() {
-  const whatsapp = getSetting('whatsapp');
-  const address = getSetting('showroom_address', 'الغردقة، البحر الأحمر، مصر');
-  const hours = getSetting('showroom_hours', 'يومياً من 10 صباحاً حتى 10 مساءً');
-  const mapLink = getSetting('showroom_map', '');
-  const cars = listCars(false);
+export default async function AboutPage() {
+  const whatsapp = await getSetting('whatsapp');
+  const address = await getSetting('showroom_address', 'الغردقة، البحر الأحمر، مصر');
+  const hours = await getSetting('showroom_hours', 'يومياً من 10 صباحاً حتى 10 مساءً');
+  const mapLink = await getSetting('showroom_map', '');
+  const cars = await listCars(false);
   const availableCount = cars.filter((car) => car.status === 'available').length;
   const mapSrc = buildMapEmbed(address, mapLink);
   const waDigits = whatsapp.replace(/\D/g, '');

@@ -13,7 +13,7 @@ async function resolveId(context: RouteContext): Promise<number | null> {
 
 export async function GET(_request: NextRequest, context: RouteContext) {
   const id = await resolveId(context);
-  const car = id ? getCar(id) : null;
+  const car = id ? await getCar(id) : null;
   if (!car) return NextResponse.json({ error: 'السيارة غير موجودة' }, { status: 404 });
   return NextResponse.json({ car });
 }
@@ -38,7 +38,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
 
-  const car = updateCar(id, parsed.value);
+  const car = await updateCar(id, parsed.value);
   if (!car) return NextResponse.json({ error: 'السيارة غير موجودة' }, { status: 404 });
   return NextResponse.json({ car });
 }
@@ -61,9 +61,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const status = body.status === 'sold' ? 'sold' : body.status === 'available' ? 'available' : undefined;
   const hidden = typeof body.hidden === 'boolean' ? body.hidden : undefined;
 
-  const updated = updateCarFlags(id, { status, hidden });
+  const updated = await updateCarFlags(id, { status, hidden });
   if (!updated) return NextResponse.json({ error: 'السيارة غير موجودة' }, { status: 404 });
-  return NextResponse.json({ car: getCar(id) });
+  return NextResponse.json({ car: await getCar(id) });
 }
 
 export async function DELETE(_request: NextRequest, context: RouteContext) {
@@ -74,7 +74,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   const id = await resolveId(context);
   if (!id) return NextResponse.json({ error: 'السيارة غير موجودة' }, { status: 404 });
 
-  if (!deleteCar(id)) {
+  if (!(await deleteCar(id))) {
     return NextResponse.json({ error: 'السيارة غير موجودة' }, { status: 404 });
   }
   return NextResponse.json({ ok: true });

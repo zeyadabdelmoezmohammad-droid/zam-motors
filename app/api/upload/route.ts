@@ -1,9 +1,6 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import crypto from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
-import { UPLOAD_DIR } from '@/lib/paths';
+import { saveImage } from '@/lib/storage';
 
 const ALLOWED_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -34,7 +31,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `يمكن رفع ${MAX_FILES} صور كحد أقصى في المرة` }, { status: 400 });
   }
 
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
   const urls: string[] = [];
 
   for (const file of files) {
@@ -49,10 +45,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'حجم الصورة أكبر من 8 ميجابايت' }, { status: 400 });
     }
 
-    const filename = `${crypto.randomUUID()}.${extension}`;
     const buffer = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer);
-    urls.push(`/api/media/${filename}`);
+    try {
+      urls.push(await saveImage(buffer, extension));
+    } catch {
+      return NextResponse.json({ error: 'تعذر رفع الصورة، جرّب مرة أخرى' }, { status: 502 });
+    }
   }
 
   return NextResponse.json({ urls });

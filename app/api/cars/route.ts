@@ -4,7 +4,7 @@ import { createCar, listCars } from '@/lib/db';
 import { parseCarInput } from '@/lib/validate';
 
 export async function GET() {
-  return NextResponse.json({ cars: listCars(false) });
+  return NextResponse.json({ cars: await listCars(false) });
 }
 
 export async function POST(request: NextRequest) {
@@ -24,6 +24,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
 
-  const car = createCar(parsed.value);
+  const car = await createCar(parsed.value);
   return NextResponse.json({ car }, { status: 201 });
 }

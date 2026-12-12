@@ -10,23 +10,24 @@ interface SessionPayload {
   exp: number;
 }
 
-function sign(payload: string): string {
-  return crypto.createHmac('sha256', getSetting('auth_secret')).update(payload).digest('base64url');
+async function sign(payload: string): Promise<string> {
+  const secret = await getSetting('auth_secret');
+  return crypto.createHmac('sha256', secret).update(payload).digest('base64url');
 }
 
-export function createSessionToken(username: string): string {
+export async function createSessionToken(username: string): Promise<string> {
   const payload = Buffer.from(
     JSON.stringify({ u: username, exp: Date.now() + SESSION_TTL } satisfies SessionPayload)
   ).toString('base64url');
-  return `${payload}.${sign(payload)}`;
+  return `${payload}.${await sign(payload)}`;
 }
 
-export function verifySessionToken(token?: string | null): SessionPayload | null {
+export async function verifySessionToken(token?: string | null): Promise<SessionPayload | null> {
   if (!token) return null;
   const [payload, signature] = token.split('.');
   if (!payload || !signature) return null;
 
-  const expected = sign(payload);
+  const expected = await sign(payload);
   const given = Buffer.from(signature);
   const wanted = Buffer.from(expected);
   if (given.length !== wanted.length || !crypto.timingSafeEqual(given, wanted)) return null;

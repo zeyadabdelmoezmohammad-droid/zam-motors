@@ -9,12 +9,12 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'الإعدادات — لوحة التحكم' };
 
 export default async function AdminSettingsPage() {
-  const whatsapp = getSetting('whatsapp');
-  const address = getSetting('showroom_address', 'الغردقة، البحر الأحمر، مصر');
-  const hours = getSetting('showroom_hours', 'يومياً من 10 صباحاً حتى 10 مساءً');
-  const mapLink = getSetting('showroom_map', '');
+  const whatsapp = await getSetting('whatsapp');
+  const address = await getSetting('showroom_address', 'الغردقة، البحر الأحمر، مصر');
+  const hours = await getSetting('showroom_hours', 'يومياً من 10 صباحاً حتى 10 مساءً');
+  const mapLink = await getSetting('showroom_map', '');
   const session = await getAdminSession();
-  const username = session?.u ?? getSetting('admin_username');
+  const username = session?.u ?? (await getSetting('admin_username'));
 
   return (
     <>

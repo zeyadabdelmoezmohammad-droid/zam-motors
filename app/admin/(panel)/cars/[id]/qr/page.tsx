@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'QR السيارة — لوحة ال�
 
 export default async function CarQrPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const car = getCar(Number(id));
+  const car = await getCar(Number(id));
   if (!car) notFound();
 
   const headerList = await headers();

@@ -3,17 +3,17 @@ import { getAdminSession } from '@/lib/auth';
 import { getSetting, setSetting } from '@/lib/db';
 import { normalizeWhatsApp } from '@/lib/utils';
 
-function currentSettings() {
+async function currentSettings() {
   return {
-    whatsapp: getSetting('whatsapp'),
-    address: getSetting('showroom_address', 'الغردقة، البحر الأحمر، مصر'),
-    hours: getSetting('showroom_hours', 'يومياً من 10 صباحاً حتى 10 مساءً'),
-    mapLink: getSetting('showroom_map', ''),
+    whatsapp: await getSetting('whatsapp'),
+    address: await getSetting('showroom_address', 'الغردقة، البحر الأحمر، مصر'),
+    hours: await getSetting('showroom_hours', 'يومياً من 10 صباحاً حتى 10 مساءً'),
+    mapLink: await getSetting('showroom_map', ''),
   };
 }
 
 export async function GET() {
-  return NextResponse.json(currentSettings());
+  return NextResponse.json(await currentSettings());
 }
 
 export async function PUT(request: NextRequest) {
@@ -51,10 +51,10 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: 'أحد الحقول أطول من المسموح' }, { status: 400 });
   }
 
-  setSetting('whatsapp', whatsapp);
-  setSetting('showroom_address', address);
-  setSetting('showroom_hours', hours);
-  setSetting('showroom_map', mapLink);
+  await setSetting('whatsapp', whatsapp);
+  await setSetting('showroom_address', address);
+  await setSetting('showroom_hours', hours);
+  await setSetting('showroom_map', mapLink);
 
-  return NextResponse.json(currentSettings());
+  return NextResponse.json(await currentSettings());
 }
