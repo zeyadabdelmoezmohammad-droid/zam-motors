@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { createClient, type Client, type Transaction } from '@libsql/client';
+import type { Client, Transaction } from '@libsql/client';
 import { DB_FILE, DATA_DIR, UPLOAD_DIR } from './paths';
 import { SEED_CARS } from './seed-data';
 import { hashPassword } from './password';
@@ -28,18 +28,21 @@ interface CarRow {
 
 const globalForDb = globalThis as unknown as { __showroomDb?: Promise<Client> };
 
-function clientConfig() {
-  const url = process.env.TURSO_DATABASE_URL;
-  if (url) {
-    return { url, authToken: process.env.TURSO_AUTH_TOKEN };
-  }
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-  return { url: pathToFileURL(DB_FILE).href };
-}
-
 async function initClient(): Promise<Client> {
-  const client = createClient(clientConfig());
+  const remoteUrl = process.env.TURSO_DATABASE_URL;
+  let client: Client;
+  if (remoteUrl) {
+    const { createClient } = await import('@libsql/client/web');
+    client = createClient({
+      url: remoteUrl.replace(/^libsql:\/\//, 'https://'),
+      authToken: process.env.TURSO_AUTH_TOKEN,
+    });
+  } else {
+    const { createClient } = await import('@libsql/client');
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+    client = createClient({ url: pathToFileURL(DB_FILE).href });
+  }
   await migrate(client);
   await seedIfNeeded(client);
   return client;

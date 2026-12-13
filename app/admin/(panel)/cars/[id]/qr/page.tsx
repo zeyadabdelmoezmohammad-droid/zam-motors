@@ -20,7 +20,8 @@ export default async function CarQrPage({ params }: { params: Promise<{ id: stri
   const headerList = await headers();
   const proto = headerList.get('x-forwarded-proto') ?? 'http';
   const host = headerList.get('host') ?? 'localhost:3000';
-  const url = `${proto}://${host}/?car=${car.id}`;
+  const base = (process.env.SITE_URL || `${proto}://${host}`).replace(/\/+$/, '');
+  const url = `${base}/?car=${car.id}`;
 
   const svg = await QRCode.toString(url, {
     type: 'svg',
