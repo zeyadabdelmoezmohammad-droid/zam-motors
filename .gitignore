@@ -11,3 +11,6 @@ tsconfig.tsbuildinfo
 .qoder
 .screens
 .tmp-*
+
+# Local Netlify folder
+.netlify
